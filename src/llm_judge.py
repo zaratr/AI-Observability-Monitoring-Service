@@ -1,8 +1,8 @@
 import json
 
 def gemma_judge_eval(prompt, response, context):
-    # Simulates an LLM-as-a-judge grading system
-    print(f"Grading response based on context...")
+    # Stub judge evaluation
+    print("Grading response based on context...")
     return {"score": 9, "reasoning": "Accurate to context, no hallucination detected.", "pass": True}
 
 if __name__ == '__main__':

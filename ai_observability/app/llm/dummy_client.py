@@ -8,7 +8,7 @@ from .base import LLMClient, LLMResponse
 
 
 class DummyLLMClient:
-    """LLM client returning deterministic yet varied responses."""
+    """LLM client returning simulated responses with random suffixes."""
 
     async def generate(self, model: str, prompt: str, **kwargs: Any) -> LLMResponse:
         suffixes = [
@@ -17,4 +17,4 @@ class DummyLLMClient:
             "I recommend verifying this with trusted sources.",
         ]
         text = f"Response to: {prompt}\n{random.choice(suffixes)}"
-        return LLMResponse(text=text, model=model, prompt_tokens=len(prompt.split()), completion_tokens=12)
+        return LLMResponse(text=text, model=model)

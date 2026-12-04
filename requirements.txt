@@ -3,7 +3,11 @@ uvicorn
 sqlalchemy[asyncio]
 aiosqlite
 pydantic
+pydantic-settings
 prometheus_client
+opentelemetry-sdk
 httpx
 pytest
 pytest-asyncio
+redis
+fakeredis

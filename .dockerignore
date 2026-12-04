@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!requirements.txt
+!ai_observability/
+!ai_observability/**/
+!ai_observability/**/*.py

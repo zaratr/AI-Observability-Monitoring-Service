@@ -1,11 +1,33 @@
-version: "3.9"
 services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
-      - DATABASE_URL=sqlite+aiosqlite:///./observability.db
-      - LLM_PROVIDER=dummy
+      - DATABASE_URL=sqlite+aiosqlite:////data/observability.db
+      - REDIS_URL=redis://redis:6379/0
+      - API_TOKENS
+      - METRICS_TOKEN
+      - TENANT_RATE_LIMITS
+      - RATE_LIMIT_PER_MINUTE
+      - LLM_PROVIDER
+      - LLM_MODELS
+      - OLLAMA_BASE_URL
+      - OTEL_CONSOLE
+      - DRIFT_THRESHOLD
+      - ENABLE_EVALS
+    depends_on:
+      redis:
+        condition: service_healthy
     volumes:
-      - .:/app
+      - gateway-data:/data
+
+volumes:
+  gateway-data:

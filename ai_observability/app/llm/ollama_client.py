@@ -1,15 +1,8 @@
-"""Real Ollama LLM client.
+"""Ollama LLM client.
 
-A concrete LLMClient that calls a local (or remote) Ollama server via its HTTP
-API (`/api/generate`). This makes the service's "LLM-as-a-Judge" / LLM-proxy
-path actually reach a real model instead of the echo/random stubs.
-
-The Ollama HTTP API is simple: POST /api/generate with {model, prompt, stream:false}
-returns JSON {response, model, prompt_eval_count, eval_count}. No SDK dependency
-— just httpx, which the service already uses elsewhere.
-
-Select it via settings: `LLM_PROVIDER=ollama`, and optionally point at a non-local
-host with `OLLAMA_BASE_URL=http://host:11434`.
+Calls the Ollama HTTP API (/api/generate) using httpx. Enabled by setting
+LLM_PROVIDER=ollama. Set OLLAMA_BASE_URL to override the default host
+(http://localhost:11434).
 """
 from __future__ import annotations
 
@@ -27,11 +20,11 @@ _DEFAULT_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 
 
 class OllamaLLMClient:
-    """LLMClient backed by an Ollama server's HTTP API.
+    """LLMClient backed by an Ollama server HTTP API.
 
-    Constructed lazily — the httpx client is created on first use so importing
+    Constructed lazily: the httpx client is created on first use so importing
     this module never opens a connection. generate() raises on transport errors
-    so callers (the eval pipeline) can handle a down server.
+    so callers can handle a down server.
     """
 
     def __init__(self, base_url: str | None = None, timeout: float = 60.0) -> None:
@@ -41,7 +34,7 @@ class OllamaLLMClient:
 
     async def _ensure_client(self) -> httpx.AsyncClient:
         if self._client is None:
-            self._client = httpx.AsyncClient(timeout=self._timeout)
+            self._client = httpx.AsyncClient(timeout=self._timeout, trust_env=False)
         return self._client
 
     async def generate(self, model: str, prompt: str, **kwargs: Any) -> LLMResponse:
@@ -67,12 +60,20 @@ class OllamaLLMClient:
         resp = await client.post(f"{self._base_url}/api/generate", json=body)
         resp.raise_for_status()
         data = resp.json()
+        if not isinstance(data, dict) or not isinstance(data.get("response"), str):
+            raise ValueError("Invalid Ollama response")
+
+        prompt_tokens = data.get("prompt_eval_count")
+        completion_tokens = data.get("eval_count")
+        if any(n is not None and (type(n) is not int or not 0 <= n < 2**63)
+               for n in (prompt_tokens, completion_tokens)):
+            raise ValueError("Invalid Ollama token count")
 
         return LLMResponse(
-            text=data.get("response", "").strip(),
+            text=data["response"].strip(),
             model=data.get("model", model),
-            prompt_tokens=data.get("prompt_eval_count"),
-            completion_tokens=data.get("eval_count"),
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
         )
 
     async def aclose(self) -> None:

@@ -6,7 +6,7 @@ from prometheus_client import Counter, Gauge, Histogram
 REQUEST_COUNT = Counter(
     "llm_requests_total",
     "Total LLM requests",
-    labelnames=("model", "endpoint"),
+    labelnames=("tenant", "model", "endpoint"),
 )
 
 LATENCY_MS = Histogram(
@@ -19,7 +19,7 @@ LATENCY_MS = Histogram(
 TOKENS_TOTAL = Counter(
     "llm_tokens_total",
     "Total tokens observed",
-    labelnames=("model", "kind"),
+    labelnames=("tenant", "model", "kind"),
 )
 
 HALLUCINATION_SCORE = Gauge(
@@ -31,5 +31,5 @@ HALLUCINATION_SCORE = Gauge(
 DRIFT_ALERTS = Counter(
     "llm_drift_alerts_total",
     "Total drift alerts",
-    labelnames=("model", "use_case"),
+    labelnames=("model",),
 )

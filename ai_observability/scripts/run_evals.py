@@ -12,7 +12,8 @@ ASYNC_LIMIT = 5
 async def main() -> None:
     requests = await recent_requests(limit=ASYNC_LIMIT)
     for req in requests:
-        await run_evals_for_request(req.id, req.model, req.output_text, req.metadata)
+        if req.output_text:
+            await run_evals_for_request(req.id, req.model, req.output_text, req.metadata_json, tenant_id=req.tenant_id)
 
 
 if __name__ == "__main__":
